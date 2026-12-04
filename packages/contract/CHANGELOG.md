@@ -1,5 +1,11 @@
 # @mitumbadotafrica/logistics-contract
 
+## 0.4.0
+
+### Minor Changes
+
+- d029295: A basket item may name its variant (`variant_id`), so one listing can be two lines of a basket.
+
 ## 0.3.0
 
 ### Minor Changes
