@@ -70,6 +70,10 @@ describe('basket quotes', () => {
     expect(basketQuoteRequestSchema.safeParse({ market_code: 'KE', destination: { type: 'point', latitude: -1.2, longitude: 36.8, region: 'Nairobi' }, baskets }).success).toBe(true)
     expect(basketQuoteRequestSchema.safeParse({ market_code: 'KE', destination: { type: 'point', latitude: 91, longitude: 0 }, baskets }).success).toBe(false)
     expect(basketQuoteRequestSchema.safeParse({ market_code: 'KE', destination: { type: 'address', address_id: 'a' }, baskets: [{ store_id: 's', items: [{ listing_id: 'l', quantity: 0 }] }] }).success).toBe(false)
+    // A line may name its variant, so one listing can be two lines.
+    const variants = [{ store_id: 's', items: [{ listing_id: 'l', variant_id: 'v1', quantity: 1 }, { listing_id: 'l', variant_id: 'v2', quantity: 2 }] }]
+    expect(basketQuoteRequestSchema.parse({ market_code: 'KE', destination: { type: 'address', address_id: 'a' }, baskets: variants }).baskets[0]!.items.map((item) => item.variant_id)).toEqual(['v1', 'v2'])
+    expect(basketQuoteRequestSchema.safeParse({ market_code: 'KE', destination: { type: 'address', address_id: 'a' }, baskets: [{ store_id: 's', items: [{ listing_id: 'l', variant_id: '', quantity: 1 }] }] }).success).toBe(false)
   })
 
   it('documents the error statuses', () => {
