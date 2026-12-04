@@ -1,5 +1,12 @@
 # @mitumbadotafrica/logistics
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [d029295]
+  - @mitumbadotafrica/logistics-contract@0.4.0
+
 ## 0.4.0
 
 ### Minor Changes
