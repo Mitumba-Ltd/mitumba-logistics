@@ -18,14 +18,19 @@ import { fulfilmentMethodSchema, type FulfilmentMethod } from './market'
  *   never priced by default.
  */
 
-/** One listing in a shop basket. */
+/**
+ * One line of a shop basket: a listing, and the variant chosen when the listing has several.
+ * Two lines may name the same listing with different variants.
+ */
 export interface BasketItem {
   listing_id: string
+  variant_id?: string
   quantity: number
 }
 
 export const basketItemSchema = z.object({
   listing_id: z.string().min(1),
+  variant_id: z.string().min(1).optional(),
   quantity: z.number().int().min(1),
 })
 
