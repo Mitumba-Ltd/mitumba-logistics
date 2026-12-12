@@ -14,7 +14,7 @@ import type {
   CreateParcelResponse,
   ParcelView,
   RecordCounterHandoverInput,
-  ShopOrderParcelView,
+  ShopParcelView,
   StoreOrigin,
   StoreOriginInput,
 } from '@mitumbadotafrica/logistics-contract'
@@ -150,21 +150,24 @@ export class MitumbaLogistics {
   }
 
   /**
-   * Shop: the parcel is ready. A point method needs `first_mile`; for deliver for me pass the fee
-   * shown as `expected_fee_minor`. Errors (409): `parcel_not_awaiting_handover`, `already_ready`,
+   * Shop: the parcel is ready. Answers the shop's view of the parcel: a `ShopOrderParcelView` for a retail
+   * order, a `ShopBaleOrderParcelView` for a bale order (tell them apart with `isShopBaleParcelView`).
+   * A point method needs `first_mile`; for deliver for me pass the fee shown as `expected_fee_minor`.
+   * Errors (409): `parcel_not_awaiting_handover`, `already_ready`,
    * `deliver_for_me_unavailable` (with `reason`), `fee_changed` (read it with `feeChangedOf`);
    * (400) `first_mile_required`, `collected_at_stall`; (502/503) a partner booking failed.
    */
-  async markParcelReady(parcelId: string, input: MarkParcelReadyInput = {}, options?: RequestOptions): Promise<ShopOrderParcelView> {
-    return this.http.post<ShopOrderParcelView>(`/logistics/parcels/${encodeURIComponent(parcelId)}/ready`, input, options)
+  async markParcelReady(parcelId: string, input: MarkParcelReadyInput = {}, options?: RequestOptions): Promise<ShopParcelView> {
+    return this.http.post<ShopParcelView>(`/logistics/parcels/${encodeURIComponent(parcelId)}/ready`, input, options)
   }
 
   /**
-   * Shop: record a counter partner's handover, with its waybill and the fare paid. Errors (409):
+   * Shop: record a counter partner's handover, with its waybill and the fare paid. Answers the shop's view
+   * of the parcel, as `markParcelReady` does. Errors (409):
    * `handover_recorded_by_carrier` (an API partner records its own), `not_ready`, `already_handed_over`.
    */
-  async recordCounterHandover(parcelId: string, input: RecordCounterHandoverInput, options?: RequestOptions): Promise<ShopOrderParcelView> {
-    return this.http.post<ShopOrderParcelView>(`/logistics/parcels/${encodeURIComponent(parcelId)}/handover`, input, options)
+  async recordCounterHandover(parcelId: string, input: RecordCounterHandoverInput, options?: RequestOptions): Promise<ShopParcelView> {
+    return this.http.post<ShopParcelView>(`/logistics/parcels/${encodeURIComponent(parcelId)}/handover`, input, options)
   }
 
   /**
