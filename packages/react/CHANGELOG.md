@@ -1,5 +1,12 @@
 # @mitumbadotafrica/logistics-react
 
+## 0.3.4
+
+### Patch Changes
+
+- Updated dependencies [5f8faf8]
+  - @mitumbadotafrica/logistics@0.5.1
+
 ## 0.3.3
 
 ### Patch Changes
