@@ -1,6 +1,6 @@
 {
   "name": "@mitumbadotafrica/logistics-contract",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Wire contract (types + zod schemas) for the Mitumba Logistics HTTP API. Carrier-neutral. Zero backend knowledge.",
   "license": "MIT",
   "repository": {

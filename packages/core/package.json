@@ -1,6 +1,6 @@
 {
   "name": "@mitumbadotafrica/logistics",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Asset-light carrier-orchestration SDK — carrier-neutral headless client for Kenyan couriers. Zero UI, zero carrier knowledge.",
   "license": "MIT",
   "repository": {
@@ -49,7 +49,7 @@
     "clean": "rimraf dist .turbo"
   },
   "dependencies": {
-    "@mitumbadotafrica/logistics-contract": "0.5.1"
+    "@mitumbadotafrica/logistics-contract": "0.5.2"
   },
   "devDependencies": {
     "rimraf": "^6.0.1",
