@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baleOrderParcelViewSchema, isShopBaleParcelView, type BaleOrderParcelView, type ShopParcelView } from './bale-order-parcel'
+import { baleOrderParcelViewSchema, isBuyerBaleParcelView, isShopBaleParcelView, type BaleOrderParcelView, type BuyerParcelView, type ShopParcelView } from './bale-order-parcel'
 
 const base = {
   version: 1,
@@ -57,6 +57,13 @@ describe('baleOrderParcelViewSchema', () => {
     expect(isShopBaleParcelView(base as unknown as ShopParcelView)).toBe(false)
   })
 
+  it("tells a bale buyer view from a retail buyer view, which names no order kind", () => {
+    const retail = { ...base }
+    delete (retail as { order_kind?: string }).order_kind
+    expect(isBuyerBaleParcelView(base as unknown as BuyerParcelView)).toBe(true)
+    expect(isBuyerBaleParcelView(baleOrderParcelViewSchema.parse(base) as BuyerParcelView)).toBe(true)
+    expect(isBuyerBaleParcelView(retail as unknown as BuyerParcelView)).toBe(false)
+  })
   it('accepts a shop point handover with its first mile and origin point', () => {
     const handover = { ...shop.handover, collected_at_stall: false, origin_point: { node_id: 'n1', name: 'Railways', address: null }, first_mile: { mode: 'self_drop' } }
     expect(baleOrderParcelViewSchema.safeParse({ ...shop, handover }).success).toBe(true)
