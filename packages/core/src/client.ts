@@ -1,5 +1,6 @@
 import type {
   BasketQuoteRequest,
+  BaleOrderParcelView,
   BasketQuoteResponse,
   BuyerOrderParcelView,
   DeliverForMeOffer,
@@ -128,6 +129,16 @@ export class MitumbaLogistics {
    */
   async getOrderParcel(orderId: string, options?: RequestOptions): Promise<OrderParcelView> {
     return this.http.get<OrderParcelView>(`/logistics/orders/${encodeURIComponent(orderId)}/parcel`, options)
+  }
+
+  /**
+   * A courier bale order's parcel. The order's buyer gets a `BuyerBaleOrderParcelView`; the store's team gets a
+   * `ShopBaleOrderParcelView` with the handover (tell them apart with `isShopBaleParcelView`). Opens the parcel
+   * if the order is paid and it has not opened yet. Errors: 403 `forbidden` (a team member who may not read
+   * orders); 404 `order_not_found` / `parcel_not_found` (a pickup order, or one not paid yet).
+   */
+  async getBaleOrderParcel(orderId: string, options?: RequestOptions): Promise<BaleOrderParcelView> {
+    return this.http.get<BaleOrderParcelView>(`/logistics/bale-orders/${encodeURIComponent(orderId)}/parcel`, options)
   }
 
   /**
