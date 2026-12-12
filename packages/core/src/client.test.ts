@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { MitumbaLogistics } from './client'
 import { LogisticsError, feeChangedOf } from './errors'
 import { pollParcel } from './polling'
-import { isShopBaleParcelView, type ParcelView } from '@mitumbadotafrica/logistics-contract'
+import { isBuyerBaleParcelView, isShopBaleParcelView, type ParcelView } from '@mitumbadotafrica/logistics-contract'
 
 function jsonResponse(status: number, body: unknown): Response {
   return {
@@ -280,6 +280,20 @@ describe("an order's parcel", () => {
     expect(isShopBaleParcelView(await handover.client.recordCounterHandover('pcl_1', { waybill_number: 'WB-1', fare_minor: 30_000 }))).toBe(true)
   })
 
+  it("answers a retail order's receipt with the retail buyer view", async () => {
+    const received = client()
+    const result = await received.client.confirmParcelReceived('pcl_1')
+    expect(isBuyerBaleParcelView(result)).toBe(false)
+  })
+
+  it("answers a bale order's receipt with the bale buyer view", async () => {
+    const buyerView: Partial<typeof view> = { ...view }
+    delete buyerView.handover
+    const received = client(200, { ...buyerView, order_kind: 'bale', pieces: 3, weight_kg: 120.5 })
+    const result = await received.client.confirmParcelReceived('pcl_1')
+    expect(isBuyerBaleParcelView(result)).toBe(true)
+    if (isBuyerBaleParcelView(result)) expect(result.pieces).toBe(3)
+  })
   it('reads the new fee from a fee_changed refusal, and nothing from any other error', async () => {
     const fee = { currency: 'KES', minor_units: 25_000 }
     const payout = { currency: 'KES', minor_units: 95_000 }

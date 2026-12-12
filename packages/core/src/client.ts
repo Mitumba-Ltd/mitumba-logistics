@@ -2,7 +2,7 @@ import type {
   BasketQuoteRequest,
   BaleOrderParcelView,
   BasketQuoteResponse,
-  BuyerOrderParcelView,
+  BuyerParcelView,
   DeliverForMeOffer,
   ListingPackage,
   MarkParcelReadyInput,
@@ -171,9 +171,10 @@ export class MitumbaLogistics {
   }
 
   /**
-   * Buyer: the parcel arrived. Errors: 409 `parcel_not_in_transit` (with the current `status`).
+   * Buyer: the parcel arrived. Answers the buyer's view of the parcel: a `BuyerOrderParcelView` for a retail
+   * order, a `BuyerBaleOrderParcelView` for a bale order (tell them apart with `X
    */
-  async confirmParcelReceived(parcelId: string, options?: RequestOptions): Promise<BuyerOrderParcelView> {
-    return this.http.post<BuyerOrderParcelView>(`/logistics/parcels/${encodeURIComponent(parcelId)}/received`, {}, options)
+  async confirmParcelReceived(parcelId: string, options?: RequestOptions): Promise<BuyerParcelView> {
+    return this.http.post<BuyerParcelView>(`/logistics/parcels/${encodeURIComponent(parcelId)}/received`, {}, options)
   }
 }
