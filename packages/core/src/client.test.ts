@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { MitumbaLogistics } from './client'
 import { LogisticsError, feeChangedOf } from './errors'
 import { pollParcel } from './polling'
-import type { ParcelView } from '@mitumbadotafrica/logistics-contract'
+import { isShopBaleParcelView, type ParcelView } from '@mitumbadotafrica/logistics-contract'
 
 function jsonResponse(status: number, body: unknown): Response {
   return {
@@ -248,6 +248,36 @@ describe("an order's parcel", () => {
     await received.client.confirmParcelReceived('pcl_1')
     expect(received.fetchImpl.mock.calls[0]?.[0]).toBe('https://api.test/logistics/parcels/pcl_1/received')
     expect(received.fetchImpl.mock.calls[0]?.[1]?.method).toBe('POST')
+  })
+
+  it("answers a retail order's parcel write with the retail shop view", async () => {
+    const ready = client()
+    const result = await ready.client.markParcelReady('pcl_1')
+    expect(isShopBaleParcelView(result)).toBe(false)
+    if (!isShopBaleParcelView(result)) expect(result.handover.origin_point).toBeNull()
+
+    const handover = client()
+    expect(isShopBaleParcelView(await handover.client.recordCounterHandover('pcl_1', { waybill_number: 'WB-1', fare_minor: 30_000 }))).toBe(false)
+  })
+
+  it("answers a bale order's parcel write with the bale shop view", async () => {
+    const bale = {
+      ...view,
+      order_kind: 'bale',
+      pieces: 3,
+      weight_kg: 120.5,
+      handover: { ...view.handover, origin: { depot_name: 'Gikomba depot', address: null, region_id: 'ke-nairobi' } },
+    }
+    const ready = client(200, bale)
+    const result = await ready.client.markParcelReady('pcl_1', { first_mile: 'self_drop' })
+    expect(isShopBaleParcelView(result)).toBe(true)
+    if (isShopBaleParcelView(result)) {
+      expect(result.pieces).toBe(3)
+      expect(result.handover.origin.depot_name).toBe('Gikomba depot')
+    }
+
+    const handover = client(200, bale)
+    expect(isShopBaleParcelView(await handover.client.recordCounterHandover('pcl_1', { waybill_number: 'WB-1', fare_minor: 30_000 }))).toBe(true)
   })
 
   it('reads the new fee from a fee_changed refusal, and nothing from any other error', async () => {
