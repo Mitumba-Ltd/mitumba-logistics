@@ -4,7 +4,7 @@ import { moneySchema } from './money'
 import { parcelStatusSchema, type ParcelStatus } from './parcel'
 import type { CarrierId } from './carrier'
 import type { FulfilmentMethod } from './market'
-import type { OrderParcelCounterReceipt, OrderParcelTracking, ShopOrderParcelView } from './order-parcel'
+import type { BuyerOrderParcelView, OrderParcelCounterReceipt, OrderParcelTracking, ShopOrderParcelView } from './order-parcel'
 
 /**
  * A courier bale order's parcel, as `GET /logistics/bale-orders/:orderId/parcel`
@@ -95,6 +95,21 @@ export type ShopParcelView = ShopOrderParcelView | ShopBaleOrderParcelView
  */
 export function isShopBaleParcelView(view: BaleOrderParcelView | ShopParcelView): view is ShopBaleOrderParcelView {
   return 'order_kind' in view && view.order_kind === 'bale' && 'handover' in view
+}
+
+/**
+ * The buyer's view of a parcel of either order kind, as `confirmParcelReceived` answers it. A retail order's
+ * parcel is a `BuyerOrderParcelView`; a bale order's is a `BuyerBaleOrderParcelView` (it names
+ * `order_kind: 'bale'`). Tell them apart with `isBuyerBaleParcelView`.
+ */
+export type BuyerParcelView = BuyerOrderParcelView | BuyerBaleOrderParcelView
+
+/**
+ * Whether a parcel view is the buyer's view of a bale order's parcel: it names `order_kind: 'bale'`. A retail
+ * view is never a bale view.
+ */
+export function isBuyerBaleParcelView(view: BuyerParcelView): view is BuyerBaleOrderParcelView {
+  return 'order_kind' in view && view.order_kind === 'bale'
 }
 
 const baleParcelBaseSchema = z.object({
