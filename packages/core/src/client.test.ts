@@ -213,6 +213,18 @@ describe("an order's parcel", () => {
     expect(offer.fetchImpl.mock.calls[0]?.[0]).toBe('https://api.test/logistics/parcels/pcl_1/deliver-for-me')
   })
 
+  it("reads a bale order's parcel", async () => {
+    const bale = client(200, { ...view, order_kind: 'bale', pieces: 3, weight_kg: 120.5 })
+    const result = await bale.client.getBaleOrderParcel('bo 1')
+    expect(result.parcel_id).toBe('pcl_1')
+    expect(bale.fetchImpl.mock.calls[0]?.[0]).toBe('https://api.test/logistics/bale-orders/bo%201/parcel')
+  })
+
+  it('raises the refusal when the bale order has no parcel', async () => {
+    const none = client(404, { error: 'parcel_not_found' })
+    await expect(none.client.getBaleOrderParcel('bo_1')).rejects.toMatchObject({ status: 404 })
+  })
+
   it('marks the parcel ready, with or without a first mile', async () => {
     const ready = client()
     await ready.client.markParcelReady('pcl_1', { first_mile: 'deliver_for_me', expected_fee_minor: 25_000 })
