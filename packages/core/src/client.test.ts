@@ -308,3 +308,16 @@ describe("an order's parcel", () => {
     expect(feeChangedOf(new Error('network'))).toBeNull()
   })
 })
+
+describe('listPickupPoints', () => {
+  const body = { data: [], total: 0, market: 'XX', city_id: 'x city' }
+
+  it('sends the market and city, and the area and limit only when given', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(200, body))
+    const client = new MitumbaLogistics({ fetch: fetchImpl, baseUrl: 'https://api.test' })
+    expect(await client.listPickupPoints({ market: 'XX', city: 'x city' })).toEqual(body)
+    await client.listPickupPoints({ market: 'XX', city: 'x city', near: { latitude: -1.5, longitude: 36.8 }, limit: 5 })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.test/logistics/pickup-points?market=XX&city=x+city')
+    expect(fetchImpl.mock.calls[1]?.[0]).toBe('https://api.test/logistics/pickup-points?market=XX&city=x+city&lat=-1.5&lng=36.8&limit=5')
+  })
+})
