@@ -1,5 +1,11 @@
 # @mitumbadotafrica/logistics-contract
 
+## 0.6.0
+
+### Minor Changes
+
+- 282dcbb: Add `listPickupPoints({ market, city, near?, limit? })` and the `PickupPoint`, `PickupPointsQuery` and `PickupPointsResponse` types with their schemas: the public pickup points of a city with opening hours, nearest first when the buyer's area is given.
+
 ## 0.5.2
 
 ### Patch Changes
