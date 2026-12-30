@@ -9,6 +9,8 @@ import type {
   MarketsResponse,
   OrderParcelView,
   PackageSize,
+  PickupPointsQuery,
+  PickupPointsResponse,
   QuoteRequest,
   QuoteResponse,
   CreateParcelResponse,
@@ -56,6 +58,20 @@ export class MitumbaLogistics {
 
   constructor(config: MitumbaLogisticsConfig = {}) {
     this.http = new HttpClient(config)
+  }
+
+  /**
+   * Public: the pickup points of one city, with their opening hours, nearest first when `near` is given. No session
+   * needed. Errors: 400 `invalid_input`; 404 `market_not_found`, `city_not_in_market`.
+   */
+  async listPickupPoints(query: PickupPointsQuery, options?: RequestOptions): Promise<PickupPointsResponse> {
+    const params = new URLSearchParams({ market: query.market, city: query.city })
+    if (query.near) {
+      params.set('lat', String(query.near.latitude))
+      params.set('lng', String(query.near.longitude))
+    }
+    if (query.limit !== undefined) params.set('limit', String(query.limit))
+    return this.http.get<PickupPointsResponse>(`/logistics/pickup-points?${params.toString()}`, options)
   }
 
   /** Public market discovery: markets, currencies, fulfilment methods. */
