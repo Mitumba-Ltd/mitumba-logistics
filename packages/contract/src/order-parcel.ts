@@ -67,7 +67,14 @@ export interface OrderParcelHandover {
   ready: boolean
   first_mile: OrderParcelFirstMile | null
   /** Set once a counter partner's handover is recorded. */
-  counter_receipt: OrderParcelCounterReceipt | null
+  counter_receipt: OrderParcelCounterReceipt | null  /**
+   * A short code for the drop-off point or the counter to read, `ABCD-2345`: the same on every read, derived from the
+   * parcel. Not the buyer's collection code. `null` when nobody drops the parcel off (the partner collects at the stall);
+   * absent from an older server.
+   */
+  code?: string | null
+  /** What a QR for the drop-off point carries: `mitumba:handover:1:<parcel id>:<code without the hyphen>`. Same rules as `code`. */
+  qr_value?: string | null
 }
 
 interface OrderParcelViewBase {
@@ -179,7 +186,8 @@ export const orderParcelHandoverSchema = z.object({
     waybill_number: z.string(),
     fare: moneySchema,
     paid_by: z.enum(['seller', 'collection_partner']),
-  }).nullable(),
+  }).nullable(),  code: z.string().nullable().optional(),
+  qr_value: z.string().nullable().optional(),
 })
 
 export const orderParcelViewSchema = z.union([
