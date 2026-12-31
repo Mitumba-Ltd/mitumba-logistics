@@ -1,5 +1,11 @@
 # @mitumbadotafrica/logistics-contract
 
+## 0.7.0
+
+### Minor Changes
+
+- 961a3ea: The shop's parcel view, retail and bale, gains `handover.code` (`ABCD-2345`) and `handover.qr_value` for the drop-off point or counter to read. Both are `null` when the partner collects at the stall, and absent from an older server.
+
 ## 0.6.0
 
 ### Minor Changes
