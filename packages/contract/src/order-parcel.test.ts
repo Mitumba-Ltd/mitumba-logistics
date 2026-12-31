@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deliverForMeOfferSchema, isShopParcelView, orderParcelViewSchema, type OrderParcelView } from './order-parcel'
+import { deliverForMeOfferSchema, isShopParcelView, orderParcelViewSchema, type OrderParcelView, type ShopOrderParcelView } from './order-parcel'
 
 const base = {
   version: 1,
@@ -25,6 +25,8 @@ const shop = {
     ready: true,
     first_mile: { mode: 'deliver_for_me', fee: { currency: 'KES', minor_units: 25_000 }, partner: 'pickup_mtaani' },
     counter_receipt: { waybill_number: 'WB-1', fare: { currency: 'KES', minor_units: 30_000 }, paid_by: 'collection_partner' },
+    code: 'ABCD-2345',
+    qr_value: 'mitumba:handover:1:pcl_1:ABCD2345',
   },
 }
 
@@ -32,6 +34,14 @@ describe('orderParcelViewSchema', () => {
   it("accepts the shop's view, with its handover", () => {
     const parsed = orderParcelViewSchema.parse(shop) as OrderParcelView
     expect(isShopParcelView(parsed)).toBe(true)
+  })
+
+  it("keeps the handover code and QR value, accepts a null one (collected at the stall) and an older server's view without them", () => {
+    const parsed = orderParcelViewSchema.parse(shop) as ShopOrderParcelView
+    expect(parsed.handover).toMatchObject({ code: 'ABCD-2345', qr_value: 'mitumba:handover:1:pcl_1:ABCD2345' })
+    expect(orderParcelViewSchema.safeParse({ ...shop, handover: { ...shop.handover, code: null, qr_value: null } }).success).toBe(true)
+    const older = Object.fromEntries(Object.entries(shop.handover).filter(([key]) => key !== 'code' && key !== 'qr_value'))
+    expect(orderParcelViewSchema.safeParse({ ...shop, handover: older }).success).toBe(true)
   })
 
   it("accepts the buyer's view of a point and of their own door, and the shop's region-only door", () => {

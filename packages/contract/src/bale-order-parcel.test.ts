@@ -29,6 +29,8 @@ const shop = {
     ready: false,
     first_mile: null,
     counter_receipt: { waybill_number: 'WB-1', fare: { currency: 'KES', minor_units: 90_000 }, paid_by: 'seller' },
+    code: null,
+    qr_value: null,
   },
 }
 
