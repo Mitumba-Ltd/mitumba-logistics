@@ -40,7 +40,7 @@ describe('orderParcelViewSchema', () => {
     const parsed = orderParcelViewSchema.parse(shop) as ShopOrderParcelView
     expect(parsed.handover).toMatchObject({ code: 'ABCD-2345', qr_value: 'mitumba:handover:1:pcl_1:ABCD2345' })
     expect(orderParcelViewSchema.safeParse({ ...shop, handover: { ...shop.handover, code: null, qr_value: null } }).success).toBe(true)
-    const { code: _code, qr_value: _qr, ...older } = shop.handover
+    const older = Object.fromEntries(Object.entries(shop.handover).filter(([key]) => key !== 'code' && key !== 'qr_value'))
     expect(orderParcelViewSchema.safeParse({ ...shop, handover: older }).success).toBe(true)
   })
 
