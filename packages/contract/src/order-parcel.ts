@@ -99,8 +99,46 @@ export interface ShopOrderParcelView extends OrderParcelViewBase {
   handover: OrderParcelHandover
 }
 
-/** The buyer's view: no handover. */
-export type BuyerOrderParcelView = OrderParcelViewBase
+/** Where the buyer's parcel stands, as a buyer reads it: the status, or `ready_to_collect` for a pickup that is waiting at its point. */
+export type ParcelStage = ParcelStatus | 'ready_to_collect'
+
+/** One step of a parcel's history, oldest first. The first is `created`. */
+export interface BuyerParcelScan {
+  /** The parcel's status after this step. */
+  status: ParcelStatus
+  /** When it happened (ISO 8601). */
+  at: string
+  /** Where, when known: the shop's town, the pickup point, or the buyer's town. */
+  place: string | null
+}
+
+/** The collection of a pickup parcel. */
+export interface BuyerParcelCollection {
+  /** The parcel is at the pickup point and waiting for the buyer. */
+  ready: boolean
+  ready_since: string | null
+  /** The last day it is held (ISO 8601): `ready_since` plus the holding window (7 days). */
+  hold_until: string | null
+  /** The buyer's collection code, `ABCD-2345`: only while `ready`, and `null` when the server cannot show it. */
+  code: string | null
+  /** What a QR at the counter carries: `mitumba:collect:1:<parcel id>:<code without the hyphen>`. Same rules as `code`. */
+  qr: string | null
+}
+
+/**
+ * The buyer's view: no handover. It adds the parcel's history, the shop's town and, for a pickup, its collection. All four are absent
+ * from an older server.
+ */
+export interface BuyerOrderParcelView extends OrderParcelViewBase {
+  /** `ready_to_collect` for a pickup that is waiting at its point (its `status` stays `out_for_delivery`); otherwise the status. */
+  stage?: ParcelStage
+  /** The shop's town. */
+  origin?: { city: string | null }
+  /** The scan history, oldest first. */
+  events?: BuyerParcelScan[]
+  /** The pickup's collection; `null` for a door delivery. */
+  collection?: BuyerParcelCollection | null
+}
 
 export type OrderParcelView = ShopOrderParcelView | BuyerOrderParcelView
 
@@ -190,10 +228,23 @@ export const orderParcelHandoverSchema = z.object({
   qr_value: z.string().nullable().optional(),
 })
 
+const buyerParcelFields = {
+  stage: z.string().min(1).optional(),
+  origin: z.object({ city: z.string().nullable() }).optional(),
+  events: z.array(z.object({ status: z.string().min(1), at: z.string(), place: z.string().nullable() })).optional(),
+  collection: z.object({
+    ready: z.boolean(),
+    ready_since: z.string().nullable(),
+    hold_until: z.string().nullable(),
+    code: z.string().nullable(),
+    qr: z.string().nullable(),
+  }).nullable().optional(),
+}
+
 export const orderParcelViewSchema = z.union([
   orderParcelBaseSchema.extend({ handover: orderParcelHandoverSchema }),
   // The buyer's view never has a handover: one that fails the shop's schema is not a buyer's view.
-  orderParcelBaseSchema.extend({ handover: z.undefined().optional() }),
+  orderParcelBaseSchema.extend({ handover: z.undefined().optional(), ...buyerParcelFields }),
 ])
 
 export const deliverForMeOfferSchema = z.union([
