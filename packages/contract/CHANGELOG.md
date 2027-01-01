@@ -1,5 +1,11 @@
 # @mitumbadotafrica/logistics-contract
 
+## 0.8.0
+
+### Minor Changes
+
+- 4917bb3: The buyer's parcel view gains `stage` (`ready_to_collect` for a pickup waiting at its point), `origin` (the shop's town), `events` (the scan history with place and time) and `collection` (`ready`, `ready_since`, `hold_until`, the collection `code` and its `qr`), with their types (`ParcelStage`, `BuyerParcelScan`, `BuyerParcelCollection`) and schemas. All are optional, so a view from an older server still parses.
+
 ## 0.7.0
 
 ### Minor Changes

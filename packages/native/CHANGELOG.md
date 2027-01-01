@@ -1,5 +1,12 @@
 # @mitumbadotafrica/logistics-native
 
+## 0.3.8
+
+### Patch Changes
+
+- Updated dependencies [4917bb3]
+  - @mitumbadotafrica/logistics@0.8.0
+
 ## 0.3.7
 
 ### Patch Changes
