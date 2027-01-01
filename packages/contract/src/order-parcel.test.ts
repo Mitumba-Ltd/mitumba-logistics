@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deliverForMeOfferSchema, isShopParcelView, orderParcelViewSchema, type OrderParcelView, type ShopOrderParcelView } from './order-parcel'
+import { deliverForMeOfferSchema, isShopParcelView, orderParcelViewSchema, type BuyerOrderParcelView, type OrderParcelView, type ShopOrderParcelView } from './order-parcel'
 
 const base = {
   version: 1,
@@ -74,5 +74,36 @@ describe('deliverForMeOfferSchema', () => {
 
   it('refuses an offer without its fee', () => {
     expect(deliverForMeOfferSchema.safeParse({ offered: true, partner: 'x', partner_name: 'X', item_amount: { currency: 'KES', minor_units: 1 } }).success).toBe(false)
+  })
+
+  describe("the buyer's history, shop town and collection (#1169)", () => {
+    const buyer = {
+      ...base,
+      stage: 'ready_to_collect',
+      origin: { city: 'Nairobi' },
+      events: [
+        { status: 'created', at: '2026-11-01T08:00:00.000Z', place: 'Nairobi' },
+        { status: 'out_for_delivery', at: '2026-11-04T10:00:00.000Z', place: 'Kisumu Central' },
+      ],
+      collection: { ready: true, ready_since: '2026-11-04T10:00:00.000Z', hold_until: '2026-11-11T10:00:00.000Z', code: 'ABCD-2345', qr: 'mitumba:collect:1:pcl_1:ABCD2345' },
+    }
+
+    it('keeps them on the buyer view', () => {
+      const parsed = orderParcelViewSchema.parse(buyer) as BuyerOrderParcelView
+      expect(isShopParcelView(parsed)).toBe(false)
+      expect(parsed).toMatchObject({ stage: 'ready_to_collect', origin: { city: 'Nairobi' }, collection: { code: 'ABCD-2345', hold_until: '2026-11-11T10:00:00.000Z' } })
+      expect(parsed.events).toHaveLength(2)
+    })
+
+    it('accepts a door delivery (no collection), a code that cannot be shown, and a view from an older server without any of them', () => {
+      expect(orderParcelViewSchema.safeParse({ ...buyer, collection: null }).success).toBe(true)
+      expect(orderParcelViewSchema.safeParse({ ...buyer, collection: { ...buyer.collection, code: null, qr: null } }).success).toBe(true)
+      expect(orderParcelViewSchema.safeParse(base).success).toBe(true)
+    })
+
+    it('refuses a malformed history or collection', () => {
+      expect(orderParcelViewSchema.safeParse({ ...buyer, events: [{ status: 'created' }] }).success).toBe(false)
+      expect(orderParcelViewSchema.safeParse({ ...buyer, collection: { ready: 'yes' } }).success).toBe(false)
+    })
   })
 })
